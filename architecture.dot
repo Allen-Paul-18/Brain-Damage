@@ -1,0 +1,45 @@
+// TWDAN architecture, drawn from main.py (CONFIG defaults).
+// Render with:  dot -Tpng -Gdpi=200 architecture.dot -o architecture.png
+digraph TWDAN {
+  graph [rankdir=TB, splines=spline, nodesep=0.28, ranksep=0.34, fontname="Helvetica", bgcolor="white", pad=0.15];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=13, penwidth=1.3, margin="0.11,0.07"];
+  edge  [fontname="Helvetica", fontsize=11, color="#555555", arrowsize=0.7];
+
+  mri_in [group=m, label=<<B>MRI T1</B><BR/><FONT POINT-SIZE="11">3 planes × 5 slices × 128²<BR/>axial 40–120 mm<BR/>coronal, sagittal 30–70%</FONT>>, fillcolor="#e8f0fb"];
+  pet_in [group=p, label=<<B>FDG-PET</B><BR/><FONT POINT-SIZE="11">3 planes × 5 slices × 128²<BR/>8 mm FWHM<BR/>median-scaled</FONT>>, fillcolor="#fdf0e6"];
+  clin_in [group=c, label=<<B>Clinical</B><BR/><FONT POINT-SIZE="11">age, sex, MMSE, CDR,<BR/>APOE4, education</FONT>>, fillcolor="#f2eef8"];
+
+  mri_enc [group=m, label=<<B>PlaneEncoder × 3</B><BR/><FONT POINT-SIZE="11">one per plane, no weight sharing<BR/>MobileNetV3-Small (ImageNet),<BR/>frozen 8 epochs<BR/>→ SE (r=8) + GAP<BR/>→ Linear 576→256, LN, GELU<BR/>→ LASS: softmax over 5 slices<BR/>→ 256-d plane vector</FONT>>, fillcolor="#e8f0fb"];
+  pet_enc [group=p, label=<<B>PlaneEncoder × 3</B><BR/><FONT POINT-SIZE="11">same stack,<BR/>separate weights<BR/>→ 256-d per plane</FONT>>, fillcolor="#fdf0e6"];
+
+  mri_dcpa [group=m, label=<<B>DCPA</B><BR/><FONT POINT-SIZE="11">deformable cross-plane attention<BR/>tanh offsets + 4-head attention<BR/>residual + LayerNorm<BR/>→ <B>768-d</B></FONT>>, fillcolor="#dce8f8"];
+  pet_dcpa [group=p, label=<<B>DCPA</B><BR/><FONT POINT-SIZE="11">same, PET planes<BR/>→ 768-d</FONT>>, fillcolor="#fbe6d4"];
+
+  mri_fsgf [group=m, label=<<B>FSGF</B><BR/><FONT POINT-SIZE="11">frequency / spatial gated fusion<BR/>spatial stream: 768 → 512<BR/>frequency stream: 768 as 16×48,<BR/>2-level Haar → 4×12×16 → 512<BR/>gate: sigmoid(768→512)<BR/>g·spatial + (1−g)·frequency<BR/>→ <B>512-d MRI</B></FONT>>, fillcolor="#dce8f8"];
+  pet_fsgf [group=p, label=<<B>FSGF</B><BR/><FONT POINT-SIZE="11">same two streams, same gate<BR/>→ <B>512-d PET</B></FONT>>, fillcolor="#fbe6d4"];
+
+  clin_mlp [group=c, label=<<B>Clinical MLP</B><BR/><FONT POINT-SIZE="11">6 → 64 → 128<BR/>ReLU, dropout</FONT>>, fillcolor="#f2eef8"];
+
+  xattn [label=<<B>CrossModalAttention</B><BR/><FONT POINT-SIZE="11">bidirectional, 4 heads<BR/>MRI queries PET, PET queries MRI<BR/>residual on each side</FONT>>, fillcolor="#e3f2e8"];
+  head [label=<<B>Fusion head</B><BR/><FONT POINT-SIZE="11">concat 512 + 512 + 128 = 1152<BR/>→ 512 → 256 → Linear 2<BR/>ReLU, dropout 0.6</FONT>>, fillcolor="#e3f2e8"];
+  out [label=<<B>CN / AD</B>>, shape=ellipse, fillcolor="#f7f7f7"];
+
+  pgc [group=g, label=<<B>PGC</B>  <FONT POINT-SIZE="11">single-modality head</FONT><BR/><FONT POINT-SIZE="11">2 learnable prototypes,<BR/>cosine similarity × temperature<BR/><I>used when multimodal = False<BR/>and for per-modality pretraining</I></FONT>>, fillcolor="#f7f3e3"];
+  out2 [group=g, label=<<B>CN / AD</B>>, shape=ellipse, fillcolor="#f7f7f7"];
+
+  mri_in -> mri_enc; pet_in -> pet_enc;
+  mri_enc -> mri_dcpa; pet_enc -> pet_dcpa;
+  mri_dcpa -> mri_fsgf; pet_dcpa -> pet_fsgf;
+  mri_fsgf -> xattn; pet_fsgf -> xattn;
+  xattn -> head; clin_in -> clin_mlp; clin_mlp -> head;
+  head -> out;
+  mri_fsgf -> pgc [style=dashed, color="#999999", fontcolor="#777777", label="512-d vector"];
+  pgc -> out2;
+
+  {rank=same; pet_in; mri_in; clin_in;}   pet_in -> mri_in -> clin_in [style=invis];
+  {rank=same; pet_enc; mri_enc;}          pet_enc -> mri_enc [style=invis];
+  {rank=same; pet_dcpa; mri_dcpa;}        pet_dcpa -> mri_dcpa [style=invis];
+  {rank=same; pet_fsgf; mri_fsgf; pgc;}   pet_fsgf -> mri_fsgf -> pgc [style=invis];
+  {rank=same; xattn; clin_mlp;}           xattn -> clin_mlp [style=invis];
+  {rank=same; head; out2;}                head -> out2 [style=invis];
+}
