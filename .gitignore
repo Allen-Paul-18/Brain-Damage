@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Build files
+build/
+dist/
+*.egg-info/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated model outputs
+outputs/
+TWDAN_outputs/
+TWDAN_outputs_pet/
+TWDAN_outputs_multimodal/
+
+# Model checkpoints
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# Dataset and cache files
+*.npy
+*.npz
+*.nii
+*.nii.gz
+*.dcm
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp

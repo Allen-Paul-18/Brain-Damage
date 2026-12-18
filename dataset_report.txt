@@ -1,0 +1,109 @@
+======================================================================
+DATASET REPORT  (root: D:\newDataset\MRI PET Clinical_full\ADNI )
+======================================================================
+series rows: 3030   (NIfTI files + DICOM series folders)
+
+-- modality x format --
+              series   files
+modality fmt                
+MRI      nii    2274    2274
+PET      dcm     756  117050
+
+folders that do not follow <subject>/<description>/<date>/<imageid>: 0
+
+-- subjects --
+on disk: 761   in clinical csv: 1425   on disk but not in csv: 0   in csv but not on disk: 664
+subjects per group: {'CN': 420, 'AD': 341}
+
+-- MRI NIfTI: 2274 files, of which masks/segmentations: 446, usable images: 1828 --
+description                                             is_mask
+MT1__GradWarp__N3m                                      0          331
+MPR-R__GradWarp                                         0          207
+MPR__GradWarp                                           0          197
+MPR-R__GradWarp__B1_Correction                          0          194
+MPR-R__GradWarp__B1_Correction__N3                      0          180
+MPR-R__GradWarp__B1_Correction__Mask                    1          159
+MPR__GradWarp__B1_Correction__Mask                      1          154
+MPR__GradWarp__B1_Correction                            0          139
+MPR__GradWarp__B1_Correction__N3                        0          138
+MPR__GradWarp__B1_Correction__N3__Scaled                0          137
+MT1__N3m                                                0          121
+Spatially_Normalized__Masked_and_N3_corrected_T1_image  1           47
+MPR-R__GradWarp__N3                                     0           42
+MPR-R__GradWarp__Mask                                   1           36
+MPR__GradWarp__N3                                       0           35
+MPR__GradWarp__N3__Scaled                               0           27
+MPR-R__GradWarp__B1_Correction__N3__Scaled              0           27
+MPR__GradWarp__Mask                                     1           25
+MPR__GradWarp__B1_Correction__N3__Scaled_2              0           15
+HarP_135_final_release_2015                             1           10
+HHP_6_DOF_AC-PC_registered_MPRAGE                       0            9
+MPR____Mask                                             1            9
+MPR____N3                                               0            9
+MPR____N3__Scaled                                       0            6
+MPR-R____Mask                                           1            5
+
+-- NIfTI header combinations (shape | orientation | voxel size) --
+shape        orient  zooms         
+192x192x160  IPL     1.25x1.25x1.20    446
+256x256x166  IPL     0.94x0.94x1.20    434
+166x256x256  RAS     1.20x0.94x0.94    173
+160x192x192  RAS     1.20x1.25x1.25    165
+240x256x160  IPL     1.00x1.00x1.20    137
+176x240x256  RAS     1.20x1.05x1.05    101
+                     1.20x1.00x1.00     99
+256x256x180  IPL     0.94x0.94x1.20     75
+196x256x256  RAS     1.20x1.02x1.02     71
+256x256x166  IPL     1.02x1.02x1.20     56
+110x110x110  LAS     2.00x2.00x2.00     47
+180x256x256  RAS     1.20x0.94x0.94     46
+170x256x256  RAS     1.20x1.00x1.00     39
+196x256x256  RAS     1.20x1.05x1.05     31
+160x256x240  RAS     1.20x1.00x1.00     31
+distinct orientations: ['IPL', 'LAS', 'PIR', 'RAS']   distinct shapes: 29
+
+-- usable MRI sessions (one per subject+date) --
+sessions: 1698   subjects: 609   sessions/subject: mean 2.8, median 2, max 11
+sessions per group: {'CN': 1113, 'AD': 585}   subjects per group: {'CN': 355, 'AD': 254}
+
+-- PET series: 756 --
+                                                     series  median_slices
+description                                                               
+Co-registered_Dynamic                                   147          378.0
+Co-registered__Averaged                                 145           63.0
+Coreg__Avg__Standardized_Image_and_Voxel_Size           180           96.0
+Coreg__Avg__Std_Img_and_Vox_Siz__Uniform_6mm_Res        117           96.0
+Coreg__Avg__Std_Img_and_Vox_Siz__Uniform_Resolution     167           96.0
+tracer                     dcm_rows  dcm_cols
+FDG                        160.0     160.0       322
+                           128.0     128.0       203
+n/a                        160.0     160.0       117
+FDG                        192.0     192.0        27
+FDG -- fluorodeoxyglucose  160.0     160.0        26
+FDG                        224.0     224.0        21
+FDG -- fluorodeoxyglucose  128.0     128.0        17
+Fluorodeoxyglucose F^18^   160.0     160.0         7
+FDG                        256.0     256.0         6
+Fluorodeoxyglucose F^18^   128.0     128.0         6
+
+-- modality coverage per subject (usable MRI vs PET, on disk) --
+MRI   False       True       
+PET   False True  False True 
+group                        
+AD        8    79   138   116
+CN        8    57   143   212
+
+-- MRI-PET pairs (same subject, dates within 90 days) --
+PET sessions with an MRI session at all: 540   within 90 days: 300   subjects: 215   per group (subjects): {'CN': 129, 'AD': 86}
+gap days: median 58, 90th pct 738
+
+-- demographics of subjects on disk --
+       count  mean  std   min   25%   50%   75%   max
+group                                                
+AD     341.0  75.4  7.9  55.0  71.0  76.0  81.0  91.0
+CN     420.0  74.6  5.9  56.0  71.0  74.0  78.0  90.0
+sex       F     M
+group            
+AD     0.45  0.55
+CN     0.51  0.49
+(AD subjects are older and more often male than CN: age/sex alone carry some label signal, so a model that gets age/sex as input must be compared against an age/sex-only baseline)
